@@ -26,7 +26,6 @@ def carregar(tabela):
     if not np.isfinite(x).all() or any(r["status"] != "ok" for r in linhas):
         raise ValueError("Revise as linhas com falha ou atributos ausentes antes de treinar.")
     classes, y = np.unique([c for c, _ in chaves], return_inverse=True)
-    # No conjunto local, o último sufixo numérico identifica o recorte do campo.
     grupos = []
     for _, nome in chaves:
         base = Path(nome).stem
@@ -59,23 +58,20 @@ def dividir_grupos(y, grupos, proporcoes, rng):
     return [np.flatnonzero(np.isin(ids, parte)) for parte in melhor]
 
 
-def balancear(indices, y, rng):
-    por_classe = [indices[y[indices] == classe] for classe in np.unique(y)]
-    n = min(map(len, por_classe))
-    if n == 0:
-        raise ValueError("Uma classe ficou sem amostras de treino.")
-    amostras = np.concatenate([rng.choice(parte, n, replace=False) for parte in por_classe])
-    return rng.permutation(amostras)
-
-
 def ajustar(x, y, c, gamma):
     media, escala = x.mean(axis=0), x.std(axis=0)
     escala[escala < 1e-12] = 1
+
+    contagens = np.bincount(y)
+    pesos = (len(y) / (len(contagens) * contagens)).astype(np.float32)
+
     svm = cv2.ml.SVM_create()
     svm.setType(cv2.ml.SVM_C_SVC)
     svm.setKernel(cv2.ml.SVM_RBF)
     svm.setC(c)
     svm.setGamma(gamma)
+    svm.setClassWeights(pesos)
+
     ok = svm.train(((x - media) / escala).astype(np.float32), cv2.ml.ROW_SAMPLE, y)
     if not ok:
         raise RuntimeError("OpenCV não conseguiu ajustar a SVM.")
@@ -102,14 +98,13 @@ def treinar(tabela, saida, fracao_teste, semente):
     chaves, atributos, x, classes, y, grupos = carregar(tabela)
     rng = np.random.default_rng(semente)
     disponiveis, teste = dividir_grupos(y, grupos, np.array([1-fracao_teste, fracao_teste]), rng)
-    treino = balancear(disponiveis, y, rng)
+    treino = disponiveis
 
-    # Validação interna apenas no treino. Cada ajuste aprende sua própria escala.
     partes = dividir_grupos(y[treino], grupos[treino], np.full(3, 1/3), rng)
     dobras = []
     for parte in partes:
         validacao = treino[parte]
-        ajuste = balancear(np.setdiff1d(treino, validacao), y, rng)
+        ajuste = np.setdiff1d(treino, validacao)
         dobras.append((ajuste, validacao))
     melhor_f1 = -1
     for c in (0.1, 1.0, 10.0, 100.0):
