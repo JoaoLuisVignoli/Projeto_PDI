@@ -57,7 +57,7 @@ flowchart TD
 2. **Contorno da célula.** O método de Otsu determina um limiar no canal *a* do espaço Lab. Entre as regiões nucleares candidatas, o programa escolhe uma semente pela área e proximidade ao centro. A região cresce pelos pixels conectados à semente que atendem a um critério de cor baseado na diferença vermelho–verde. O fechamento morfológico, o preenchimento do contorno e um ajuste radial produzem a máscara da célula. [Crescimento de região](region_growing_seg.py) · [Ajuste de contorno](segmentacao_celular.py)
 3. **Duas estimativas do núcleo.** As duas variantes usam a mesma máscara celular. Na variante **Otsu**, o núcleo corresponde à parte da célula marcada pela limiarização nuclear. Na variante **k-means**, os pixels da imagem original dentro da célula são agrupados em dois grupos em Lab. O grupo com menor luminosidade média representa o núcleo. Em ambas, o citoplasma corresponde aos pixels restantes da célula.
 4. **Extração de 89 atributos por imagem.** Os nove atributos de forma incluem áreas, razão entre áreas do núcleo e do citoplasma, perímetro, excentricidade, circularidade, solidez e estimativa do número de lóbulos nucleares. Para cada região, o programa calcula 22 atributos de cor (estatísticas e histogramas em Lab) e 18 de textura (matrizes de coocorrência, GLCM, e padrões binários locais, LBP). Cada método produz um CSV com uma linha por imagem, classe de origem e estado da extração. [Extração de descritores](gerar_descritores.py)
-5. **Classificação.** O script treina uma SVM com kernel RBF para cada CSV. Os recortes de um mesmo campo ficam juntos na divisão dos dados, usando o nome do arquivo sem o último sufixo numérico como identificador. O treino é balanceado por subamostragem. A validação interna usa três dobras agrupadas e escolhe os parâmetros C e gamma pelo F1 macro. Cada ajuste padroniza os atributos com a média e o desvio calculados em suas amostras de treino. [Treinamento e avaliação](treinar_svm.py)
+5. **Classificação.** O script treina uma SVM com kernel RBF para cada CSV. Os recortes de um mesmo campo ficam juntos na divisão dos dados, usando o nome do arquivo sem o último sufixo numérico como identificador. A SVM usa todas as imagens destinadas ao treino e dá maior peso aos erros nas classes menos frequentes. Em cada ajuste, o peso de uma classe é o total de amostras daquele ajuste dividido pelo produto do número de classes pela quantidade de amostras da classe. A validação interna usa três dobras agrupadas e escolhe os parâmetros C e gamma pelo F1 macro. Cada ajuste padroniza os atributos com a média e o desvio calculados em suas amostras de treino. [Treinamento e avaliação](treinar_svm.py)
 
 </details>
 
@@ -65,24 +65,24 @@ flowchart TD
 
 ## 📊 Resultados
 
-Cada tabela contém **4.339 imagens**. Com semente 42 e fração-alvo de teste de 20%, a divisão registrada usa **355 imagens para treino** (71 por classe) e **848 para teste**. As outras 3.136 ficam em reserva após o balanceamento. As métricas de teste abaixo consideram apenas as 848 imagens. O F1 macro dá o mesmo peso às cinco classes.
+Com semente 42 e fração-alvo de teste de 20%, os dois métodos usam a mesma divisão das **4.339 imagens**. São **3.491 para treino** e **848 para teste**. O F1 macro dá o mesmo peso a cada classe.
 
 | Segmentação nuclear | F1 macro na validação | F1 macro no teste | Acurácia no teste |
 |---|---:|---:|---:|
-| Otsu | 93,19% | 87,64% | 91,39% |
-| **k-means** | **95,74%** | **88,93%** | **92,92%** |
+| Otsu | 93,38% | 95,10% | 97,05% |
+| **k-means** | **95,00%** | **95,28%** | **97,52%** |
 
 ### Recall por tipo de leucócito
 
-| Classe real | Imagens no teste | Recall com Otsu | Recall com k-means |
-|---|---:|---:|---:|
-| Basófilo | 18 | 100,00% | 100,00% |
-| Eosinófilo | 62 | 93,55% | 96,77% |
-| Linfócito | 206 | 90,29% | 90,29% |
-| Monócito | 47 | 91,49% | 93,62% |
-| Neutrófilo | 515 | 91,26% | 93,20% |
+| Classe real | Imagens no treino | Imagens no teste | Recall com Otsu | Recall com k-means |
+|---|---:|---:|---:|---:|
+| Basófilo | 71 | 18 | 100,00% | 94,44% |
+| Eosinófilo | 260 | 62 | 91,94% | 91,94% |
+| Linfócito | 828 | 206 | 97,57% | 97,57% |
+| Monócito | 187 | 47 | 87,23% | 89,36% |
+| Neutrófilo | 2.145 | 515 | 98,25% | 99,03% |
 
-Nesta divisão, a SVM com descritores de k-means acertou 788 imagens, contra 775 com Otsu. A confusão mais frequente com k-means foi classificar neutrófilos como eosinófilos (21 casos). Esses valores medem o acerto da classe final. A avaliação da qualidade das máscaras por Dice ou IoU exige máscaras nucleares de referência. As matrizes de confusão completas usam linhas para as classes reais e colunas para as preditas. [Resultados de Otsu](Resultados_SVM/descritores_otsu/resultado.json) · [Resultados de k-means](Resultados_SVM/descritores_kmeans/resultado.json)
+A SVM com k-means acertou **827 de 848 imagens**, contra **823 com Otsu**. Com k-means, houve quatro acertos a mais entre os neutrófilos e um a mais entre os monócitos. Otsu acertou os 18 basófilos do teste, enquanto k-means classificou um deles como linfócito. Esses valores medem o acerto da classe final. A avaliação da qualidade das máscaras por Dice ou IoU exige máscaras nucleares de referência. As matrizes de confusão completas usam linhas para as classes reais e colunas para as preditas. [Resultados de Otsu](Resultados_SVM/descritores_otsu/resultado.json) · [Resultados de k-means](Resultados_SVM/descritores_kmeans/resultado.json)
 
 <a id="execucao"></a>
 
@@ -93,8 +93,8 @@ Nesta divisão, a SVM com descritores de k-means acertou 788 imagens, contra 775
 Na raiz do repositório, crie um ambiente com Python 3.10 ou superior. Os comandos abaixo usam Bash.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv-local
+source .venv-local/bin/activate
 python -m pip install numpy opencv-python-headless==4.12.0.88 scikit-image
 ```
 
@@ -106,7 +106,7 @@ Este caminho começa pelas duas tabelas em [Descritores/](Descritores/) e dispen
 python treinar_svm.py --saida execucao/Resultados_SVM
 ```
 
-Cada subpasta de método recebe o modelo treinado (`svm.xml`), os parâmetros de padronização e métricas (`resultado.json`) e a divisão por imagem com as previsões do teste (`divisao_e_previsoes.csv`). O arquivo adicional `previsoes_fora_do_treino.csv` acompanha os resultados versionados e inclui também imagens da reserva.
+Cada subpasta de método recebe o modelo treinado (`svm.xml`), os parâmetros de padronização e métricas (`resultado.json`) e a divisão por imagem com as previsões do teste (`divisao_e_previsoes.csv`). Para consultar as previsões do experimento atual, filtre as linhas com `uso=teste` em `divisao_e_previsoes.csv`. O arquivo histórico `previsoes_fora_do_treino.csv` inclui a reserva do experimento anterior com subamostragem. As pastas versionadas também contêm `svm.joblib`. O script atual grava o modelo OpenCV em `svm.xml`.
 
 ### Executar desde as imagens
 
