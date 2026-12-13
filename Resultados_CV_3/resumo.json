@@ -1,0 +1,458 @@
+{
+  "descritores_otsu_com_pesos": {
+    "f1_macro": {
+      "media": 0.9433196884765523,
+      "desvio": 0.006039034165539375
+    },
+    "acuracia": {
+      "media": 0.9672479165420322,
+      "desvio": 0.0033878589910386133
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 0.99,
+        "desvio": 0.022360679774997918
+      },
+      "Eosinophil": {
+        "media": 0.9173421207948061,
+        "desvio": 0.03415661700088884
+      },
+      "Lymphocyte": {
+        "media": 0.9706142558561538,
+        "desvio": 0.011565128925831829
+      },
+      "Monocyte": {
+        "media": 0.875831571288743,
+        "desvio": 0.049344331862680633
+      },
+      "Neutrophil": {
+        "media": 0.9792850836394716,
+        "desvio": 0.0032415769322385094
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        88,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        295,
+        0,
+        1,
+        25
+      ],
+      [
+        0,
+        2,
+        1004,
+        16,
+        12
+      ],
+      [
+        1,
+        1,
+        19,
+        205,
+        8
+      ],
+      [
+        2,
+        27,
+        18,
+        8,
+        2605
+      ]
+    ]
+  },
+  "descritores_otsu_sem_pesos": {
+    "f1_macro": {
+      "media": 0.9505686789179506,
+      "desvio": 0.006368055485705606
+    },
+    "acuracia": {
+      "media": 0.9718844864191812,
+      "desvio": 0.003237604903123029
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 0.99,
+        "desvio": 0.022360679774997918
+      },
+      "Eosinophil": {
+        "media": 0.9263368089710801,
+        "desvio": 0.025941888277154254
+      },
+      "Lymphocyte": {
+        "media": 0.9727099794472045,
+        "desvio": 0.01304207546728809
+      },
+      "Monocyte": {
+        "media": 0.8589667085767042,
+        "desvio": 0.03625804347353077
+      },
+      "Neutrophil": {
+        "media": 0.9864672205050597,
+        "desvio": 0.002389289434881469
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        88,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        298,
+        0,
+        1,
+        23
+      ],
+      [
+        0,
+        1,
+        1006,
+        15,
+        12
+      ],
+      [
+        1,
+        0,
+        20,
+        201,
+        12
+      ],
+      [
+        2,
+        10,
+        16,
+        8,
+        2624
+      ]
+    ]
+  },
+  "descritores_otsu_subamostragem": {
+    "f1_macro": {
+      "media": 0.8580345607223776,
+      "desvio": 0.019857036847571535
+    },
+    "acuracia": {
+      "media": 0.8944498712544678,
+      "desvio": 0.022916672832113967
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 1.0,
+        "desvio": 0.0
+      },
+      "Eosinophil": {
+        "media": 0.9228251032854613,
+        "desvio": 0.023599227788478543
+      },
+      "Lymphocyte": {
+        "media": 0.9073732829432627,
+        "desvio": 0.01931398120813293
+      },
+      "Monocyte": {
+        "media": 0.8751941832542729,
+        "desvio": 0.0495576282404588
+      },
+      "Neutrophil": {
+        "media": 0.8840381553723622,
+        "desvio": 0.035014286646159
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        89,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        297,
+        4,
+        4,
+        16
+      ],
+      [
+        0,
+        10,
+        938,
+        65,
+        21
+      ],
+      [
+        0,
+        4,
+        18,
+        205,
+        7
+      ],
+      [
+        1,
+        161,
+        82,
+        64,
+        2352
+      ]
+    ]
+  },
+  "descritores_kmeans_com_pesos": {
+    "f1_macro": {
+      "media": 0.9526228715170587,
+      "desvio": 0.011483104186728054
+    },
+    "acuracia": {
+      "media": 0.973933249842499,
+      "desvio": 0.005538499238058224
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 0.9550000000000001,
+        "desvio": 0.062249497989943656
+      },
+      "Eosinophil": {
+        "media": 0.9538559905567577,
+        "desvio": 0.02326556475567376
+      },
+      "Lymphocyte": {
+        "media": 0.9735374331799813,
+        "desvio": 0.015290286747342568
+      },
+      "Monocyte": {
+        "media": 0.9182372156227421,
+        "desvio": 0.049189872108010624
+      },
+      "Neutrophil": {
+        "media": 0.9819850301707298,
+        "desvio": 0.006958223896768015
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        85,
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        1,
+        307,
+        2,
+        2,
+        10
+      ],
+      [
+        0,
+        2,
+        1007,
+        16,
+        9
+      ],
+      [
+        0,
+        0,
+        16,
+        215,
+        3
+      ],
+      [
+        2,
+        21,
+        18,
+        7,
+        2612
+      ]
+    ]
+  },
+  "descritores_kmeans_sem_pesos": {
+    "f1_macro": {
+      "media": 0.9560128674548928,
+      "desvio": 0.006966204764430056
+    },
+    "acuracia": {
+      "media": 0.9753634202908834,
+      "desvio": 0.002735925982010173
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 1.0,
+        "desvio": 0.0
+      },
+      "Eosinophil": {
+        "media": 0.941648632697226,
+        "desvio": 0.017826058591926947
+      },
+      "Lymphocyte": {
+        "media": 0.9698712756808691,
+        "desvio": 0.01633307283576199
+      },
+      "Monocyte": {
+        "media": 0.8814860785610461,
+        "desvio": 0.06459513607163442
+      },
+      "Neutrophil": {
+        "media": 0.9890905135882729,
+        "desvio": 0.0020917248971692053
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        89,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        303,
+        3,
+        1,
+        14
+      ],
+      [
+        0,
+        4,
+        1003,
+        14,
+        13
+      ],
+      [
+        0,
+        1,
+        21,
+        206,
+        6
+      ],
+      [
+        2,
+        10,
+        11,
+        6,
+        2631
+      ]
+    ]
+  },
+  "descritores_kmeans_subamostragem": {
+    "f1_macro": {
+      "media": 0.8894706941762005,
+      "desvio": 0.02346996584909362
+    },
+    "acuracia": {
+      "media": 0.9247608856725179,
+      "desvio": 0.011030395207246552
+    },
+    "recall_por_classe": {
+      "Basophil": {
+        "media": 1.0,
+        "desvio": 0.0
+      },
+      "Eosinophil": {
+        "media": 0.9600878746147288,
+        "desvio": 0.02658757546114195
+      },
+      "Lymphocyte": {
+        "media": 0.9116655885962773,
+        "desvio": 0.025563725984110077
+      },
+      "Monocyte": {
+        "media": 0.9330745521992091,
+        "desvio": 0.0337175553802334
+      },
+      "Neutrophil": {
+        "media": 0.9225547725758194,
+        "desvio": 0.015733104668431246
+      }
+    },
+    "classes": [
+      "Basophil",
+      "Eosinophil",
+      "Lymphocyte",
+      "Monocyte",
+      "Neutrophil"
+    ],
+    "matriz_real_por_predita": [
+      [
+        89,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        309,
+        4,
+        3,
+        5
+      ],
+      [
+        3,
+        13,
+        943,
+        56,
+        19
+      ],
+      [
+        0,
+        4,
+        8,
+        218,
+        4
+      ],
+      [
+        5,
+        129,
+        46,
+        26,
+        2454
+      ]
+    ]
+  }
+}
