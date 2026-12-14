@@ -57,7 +57,7 @@ flowchart TD
 2. **Contorno da célula.** O método de Otsu determina um limiar no canal *a* do espaço Lab. Entre as regiões nucleares candidatas, o programa escolhe uma semente pela área e proximidade ao centro. A região cresce pelos pixels conectados à semente que atendem a um critério de cor baseado na diferença vermelho–verde. O fechamento morfológico, o preenchimento do contorno e um ajuste radial produzem a máscara da célula. [Crescimento de região](region_growing_seg.py) · [Ajuste de contorno](segmentacao_celular.py)
 3. **Duas estimativas do núcleo.** As duas variantes usam a mesma máscara celular. Na variante **Otsu**, o núcleo corresponde à parte da célula marcada pela limiarização nuclear. Na variante **k-means**, os pixels da imagem original dentro da célula são agrupados em dois grupos em Lab. O grupo com menor luminosidade média representa o núcleo. Em ambas, o citoplasma corresponde aos pixels restantes da célula.
 4. **Extração de 89 atributos por imagem.** Os nove atributos de forma incluem áreas, razão entre áreas do núcleo e do citoplasma, perímetro, excentricidade, circularidade, solidez e estimativa do número de lóbulos nucleares. Para cada região, o programa calcula 22 atributos de cor (estatísticas e histogramas em Lab) e 18 de textura (matrizes de coocorrência, GLCM, e padrões binários locais, LBP). Cada método produz um CSV com uma linha por imagem, classe de origem e estado da extração. [Extração de descritores](gerar_descritores.py)
-5. **Classificação.** O script treina uma SVM com kernel RBF para cada CSV. Os recortes de um mesmo campo ficam juntos na divisão dos dados, usando o nome do arquivo sem o último sufixo numérico como identificador. A SVM usa todas as imagens destinadas ao treino e dá maior peso aos erros nas classes menos frequentes. Em cada ajuste, o peso de uma classe é o total de amostras daquele ajuste dividido pelo produto do número de classes pela quantidade de amostras da classe. A validação interna usa três dobras agrupadas e escolhe os parâmetros C e gamma pelo F1 macro. Cada ajuste padroniza os atributos com a média e o desvio calculados em suas amostras de treino. [Treinamento e avaliação](treinar_svm.py)
+5. **Classificação.** Uma SVM com kernel RBF é avaliada por validação cruzada aninhada (*nested cross-validation*): 5 dobras externas medem o desempenho e, dentro de cada treino, 3 dobras internas escolhem C e gamma pelo F1 macro, entre 12 combinações. Recortes do mesmo campo ficam na mesma dobra. São comparadas três formas de lidar com o desbalanceamento: pesos por classe, sem pesos e subamostragem (cada classe reduzida ao tamanho da menor, somente no treino). [Validação cruzada](validar_cruzado.py) · [Funções compartilhadas e modelo com divisão única](treinar_svm.py)
 
 </details>
 
@@ -65,24 +65,28 @@ flowchart TD
 
 ## 📊 Resultados
 
-Com semente 42 e fração-alvo de teste de 20%, os dois métodos usam a mesma divisão das **4.339 imagens**. São **3.491 para treino** e **848 para teste**. O F1 macro dá o mesmo peso a cada classe.
+Validação cruzada aninhada sobre as **4.339 imagens**, com semente 42. Cada imagem é testada uma vez. Os valores são média ± desvio padrão das 5 dobras externas, em %.
 
-| Segmentação nuclear | F1 macro na validação | F1 macro no teste | Acurácia no teste |
-|---|---:|---:|---:|
-| Otsu | 93,38% | 95,10% | 97,05% |
-| **k-means** | **95,00%** | **95,28%** | **97,52%** |
+| Segmentação | Estratégia | F1 macro | Acurácia | Erros |
+|---|---|---:|---:|---:|
+| Otsu | Com pesos | 94,33 ± 0,60 | 96,72 ± 0,34 | 142 |
+| Otsu | Sem pesos | 95,06 ± 0,64 | 97,19 ± 0,32 | 122 |
+| Otsu | Subamostragem | 85,80 ± 1,99 | 89,44 ± 2,29 | 458 |
+| k-means | Com pesos | 95,26 ± 1,15 | 97,39 ± 0,55 | 113 |
+| **k-means** | **Sem pesos** | **95,60 ± 0,70** | **97,54 ± 0,27** | **107** |
+| k-means | Subamostragem | 88,95 ± 2,35 | 92,48 ± 1,10 | 326 |
 
-### Recall por tipo de leucócito
+### Recall médio por classe com k-means (%)
 
-| Classe real | Imagens no treino | Imagens no teste | Recall com Otsu | Recall com k-means |
+| Classe | Imagens | Com pesos | Sem pesos | Subamostragem |
 |---|---:|---:|---:|---:|
-| Basófilo | 71 | 18 | 100,00% | 94,44% |
-| Eosinófilo | 260 | 62 | 91,94% | 91,94% |
-| Linfócito | 828 | 206 | 97,57% | 97,57% |
-| Monócito | 187 | 47 | 87,23% | 89,36% |
-| Neutrófilo | 2.145 | 515 | 98,25% | 99,03% |
+| Basófilo | 89 | 95,50 | 100,00 | 100,00 |
+| Eosinófilo | 322 | 95,39 | 94,16 | 96,01 |
+| Linfócito | 1.034 | 97,35 | 96,99 | 91,17 |
+| Monócito | 234 | 91,82 | 88,15 | 93,31 |
+| Neutrófilo | 2.660 | 98,20 | 98,91 | 92,26 |
 
-A SVM com k-means acertou **827 de 848 imagens**, contra **823 com Otsu**. Com k-means, houve quatro acertos a mais entre os neutrófilos e um a mais entre os monócitos. Otsu acertou os 18 basófilos do teste, enquanto k-means classificou um deles como linfócito. Esses valores medem o acerto da classe final. A avaliação da qualidade das máscaras por Dice ou IoU exige máscaras nucleares de referência. As matrizes de confusão completas usam linhas para as classes reais e colunas para as preditas. [Resultados de Otsu](Resultados_SVM/descritores_otsu/resultado.json) · [Resultados de k-means](Resultados_SVM/descritores_kmeans/resultado.json)
+A subamostragem teve F1 macro menor que as outras estratégias nas 5 dobras, nos dois métodos. Sem pesos, o F1 macro médio ficou um pouco acima de com pesos, mas o recall de monócitos caiu. A diferença entre Otsu e k-means sem pesos não se repete em todas as dobras. A qualidade das máscaras não foi avaliada, pois Dice e IoU exigem máscaras de referência.
 
 <a id="execucao"></a>
 
@@ -98,15 +102,23 @@ source .venv-local/bin/activate
 python -m pip install numpy opencv-python-headless==4.12.0.88 scikit-image
 ```
 
-### Reproduzir a classificação com os CSVs incluídos
+### Reproduzir os resultados com os CSVs incluídos
 
-Este caminho começa pelas duas tabelas em [Descritores/](Descritores/) e dispensa as imagens originais. Para preservar os modelos e relatórios versionados, indique uma pasta de saída própria.
+Este caminho usa as duas tabelas em [Descritores/](Descritores/) e dispensa as imagens originais.
+
+```bash
+python validar_cruzado.py
+```
+
+A pasta `Resultados_CV_3/` recebe `resumo.json` (médias, desvios e matrizes de confusão) e `por_dobra.csv` (métricas, C e gamma de cada dobra).
+
+O script não salva modelos. Para gerar um `svm.xml` com pesos e divisão única 80/20:
 
 ```bash
 python treinar_svm.py --saida execucao/Resultados_SVM
 ```
 
-Cada subpasta de método recebe o modelo treinado (`svm.xml`), os parâmetros de padronização e métricas (`resultado.json`) e a divisão por imagem com as previsões do teste (`divisao_e_previsoes.csv`). Para consultar as previsões do experimento atual, filtre as linhas com `uso=teste` em `divisao_e_previsoes.csv`. O arquivo histórico `previsoes_fora_do_treino.csv` inclui a reserva do experimento anterior com subamostragem. As pastas versionadas também contêm `svm.joblib`. O script atual grava o modelo OpenCV em `svm.xml`.
+Com Python 3.14, instale `"opencv-python-headless>=4.13,<5"` no lugar da versão 4.12.
 
 ### Executar desde as imagens
 
@@ -145,8 +157,10 @@ Projeto_PDI/
 ├── Descritores/             # Tabelas de atributos de Otsu e k-means
 ├── Resultados_SVM/          # Modelos, previsões e métricas por método
 ├── region_growing_seg.py    # Gera as máscaras celulares
-├── gerar_descritores.py    # Extrai os atributos de cada recorte
-├── treinar_svm.py           # Treina e avalia os classificadores
+├── gerar_descritores.py     # Extrai os atributos de cada recorte
+├── treinar_svm.py           # Funções da SVM e modelo com divisão única
+├── validar_cruzado.py       # Nested CV das três estratégias
+├── Resultados_CV_3/         # Métricas da validação cruzada
 └── PDI.ipynb                # Experimentos visuais no Colab
 ```
 
